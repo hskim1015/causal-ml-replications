@@ -78,3 +78,28 @@ def test_benchmark_table_gap():
     t = benchmark_table([{"label": "x", "estimate": 110, "se": 10, "benchmark": 100, "benchmark_se": 20}])
     assert t.loc["x", "gap"] == 10
     assert t.loc["x", "gap_in_benchmark_se"] == pytest.approx(0.5)
+
+
+def _staggered_panel(seed=0, n=600):
+    """Balanced panel 2003-2007, cohorts 2004/2006/never, true effect -0.1 per year since treatment."""
+    rng = np.random.default_rng(seed)
+    import pandas as pd
+    units = np.arange(n)
+    g = rng.choice([2004, 2006, 0], size=n, p=[0.3, 0.3, 0.4])
+    rows = []
+    alpha = rng.normal(size=n)
+    for t in range(2003, 2008):
+        exposure = np.where((g > 0) & (t >= g), t - g + 1, 0)
+        y = alpha + 0.05 * (t - 2003) - 0.1 * exposure + rng.normal(scale=0.05, size=n)
+        rows.append(pd.DataFrame({"unit": units, "year": t, "g": g, "y": y}))
+    return pd.concat(rows, ignore_index=True)
+
+
+def test_att_gt_recovers_dynamic_effects():
+    from causalkit import att_gt, aggregate_event
+    gt = att_gt(_staggered_panel(), y="y", group="g", unit="unit", time="year")
+    ev = aggregate_event(gt).set_index("e")["att"]
+    for e in range(0, 3):
+        assert ev[e] == pytest.approx(-0.1 * (e + 1), abs=0.02)
+    pre = gt.loc[~gt["post"], "att"]
+    assert (pre.abs() < 0.02).all()  # no pre-trends by construction

@@ -4,6 +4,7 @@
 
 Creates (all git-ignored):
     data/raw/sipp1991.dta                 401(k) data (Chernozhukov & Hansen 2004)
+    data/raw/mpdta.csv                    minimum wage and teen employment (Callaway & Sant'Anna 2021)
     external/lalonde/                     Imbens & Xu replication repository (MIT)
     external/grf_acic18/                  Athey & Wager (2019) script and synthetic data (grf, GPL-3)
 """
@@ -17,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SIPP_URL = "https://raw.githubusercontent.com/VC2015/DMLonGitHub/master/sipp1991.dta"
+MPDTA_URL = "https://raw.githubusercontent.com/d2cml-ai/csdid/main/data/mpdta.csv"
 
 
 def run(cmd, cwd=None):
@@ -31,6 +33,16 @@ def get_sipp():
         return
     out.parent.mkdir(parents=True, exist_ok=True)
     urllib.request.urlretrieve(SIPP_URL, out)
+    print("saved:", out)
+
+
+def get_mpdta():
+    out = ROOT / "data" / "raw" / "mpdta.csv"
+    if out.exists():
+        print("exists:", out)
+        return
+    out.parent.mkdir(parents=True, exist_ok=True)
+    urllib.request.urlretrieve(MPDTA_URL, out)
     print("saved:", out)
 
 
@@ -58,5 +70,6 @@ def get_acic18():
 
 if __name__ == "__main__":
     get_sipp()
+    get_mpdta()
     get_lalonde()
     get_acic18()
