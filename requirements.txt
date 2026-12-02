@@ -1,0 +1,13 @@
+# Versions used to run every notebook on 2026-12-02 (Python 3.13)
+doubleml==0.11.5
+econml==0.17.1
+scikit-learn==1.9.1
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
+matplotlib==3.11.2
+pyarrow
+jupyterlab
+nbformat
+pytest
+-e .

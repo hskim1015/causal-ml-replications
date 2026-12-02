@@ -1,0 +1,23 @@
+# Downloaded inputs (fetched by scripts/get_data.py; never committed)
+data/raw/
+external/
+papers/
+
+# Korea Welfare Panel Study microdata: redistribution not permitted by the terms of use
+data/koweps/
+*.dta
+*.sav
+
+# Python / Jupyter
+__pycache__/
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
